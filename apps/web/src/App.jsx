@@ -3,6 +3,7 @@ import { api } from './api.js';
 import Join from './Join.jsx';
 import Notice from './Notice.jsx';
 import SignIn from './SignIn.jsx';
+import Tasks from './Tasks.jsx';
 
 export default function App() {
   const [me, setMe] = useState(null);
@@ -17,7 +18,7 @@ export default function App() {
       {me ? (
         <>
           <p>Signed in as {me.username} <button type="button" onClick={signOut}>Sign out</button></p>
-          <Notice />
+          <Notice><Tasks /></Notice>
         </>
       ) : <><SignIn onDone={load} /><Join /></>}
     </main>

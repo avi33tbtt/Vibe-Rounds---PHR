@@ -23,3 +23,15 @@ test('assigned tasks are pulled with their form version, and stopped ones disapp
   assert.deepEqual([stale.fresh, stale.tasks.length], [false, 1]);
   assert.match(stale.why, /Sign in again/);
 });
+
+test('rules and clinician wording never reach the patient, even if the clinic sends them', { skip }, async (t) => {
+  const { emr, patient } = await setup(t);
+  const one = await patient('patient.one');
+  await one('/notice', {});
+  const [first] = fixture('tasks').response.tasks;
+  const rules = [{ op: '<', value: 54, level: 'critical', message: 'CLINICIAN ONLY' }];
+  emr.locals.tasks = [{ ...first, field: { ...first.field, rules, importance: 'critical', note: 'CLINICIAN ONLY' } }];
+  const { body } = await one('/tasks');
+  assert.doesNotMatch(JSON.stringify(body), /CLINICIAN ONLY|critical|rules/);
+  assert.equal(body.tasks[0].field.unit, 'mg/dL');
+});
