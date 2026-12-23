@@ -9,6 +9,9 @@ export default function History({ entries, fresh, why }) {
       <h2>Your history</h2>
       {!fresh && <p role="status">{why} This is the last history received.</p>}
       {!entries.length && <p>Nothing sent yet.</p>}
+      {entries.length > 0 && (
+        <p><a href="/api/export" download>Download my data (FHIR file)</a>. Values not yet sent are not in it. Keep the file private.</p>
+      )}
       <Trends entries={entries} />
       <ul>
         {entries.map((e) => (

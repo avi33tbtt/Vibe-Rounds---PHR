@@ -27,6 +27,7 @@ async function setup(t, emrOptions) {
     await call('/join', { code: `demo-${username}`, ...account });
     const { cookie } = await call('/auth/login', account);
     const as = (path, body) => call(path, body, cookie);
+    as.text = async (path) => (await fetch(root + path, { headers: { cookie } })).text();
     as.id = (await pool.query('select patient_id from account where username = $1', [username])).rows[0].patient_id;
     return as;
   }

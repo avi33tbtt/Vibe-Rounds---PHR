@@ -107,4 +107,4 @@ function historyRoutes(pool, emr, env) {
   return router;
 }
 
-module.exports = { historyRoutes };
+module.exports = { historyRoutes, pull };
