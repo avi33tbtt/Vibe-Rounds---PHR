@@ -1,0 +1,8 @@
+node_modules/
+backups/
+*.dump
+dist/
+.env
+*.log
+# real terminology files are never committed
+terminology-files/
