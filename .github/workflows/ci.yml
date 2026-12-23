@@ -28,4 +28,4 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run build -w @emr/web
+      - run: npm run build -w @phr/web
