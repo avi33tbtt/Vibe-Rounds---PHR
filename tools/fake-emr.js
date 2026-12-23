@@ -8,9 +8,11 @@ const crypto = require('node:crypto');
 const DIR = path.join(__dirname, '../packages/core/fixtures/patient-api');
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(DIR, `${name}.json`), 'utf8'));
 
+// tasks may be changed through app.locals.tasks, as a clinic would by assigning or stopping
 function fakeEmr({ invite = (code) => code.startsWith('demo-') } = {}) {
   const app = express();
   app.use(express.json());
+  app.locals.tasks = fixture('tasks').response.tasks;
   const used = new Set();
   const accounts = new Map();
   const tokens = new Set();
@@ -42,7 +44,7 @@ function fakeEmr({ invite = (code) => code.startsWith('demo-') } = {}) {
     const { status, response } = fixture('error');
     res.status(status).json(response);
   });
-  app.get('/api/patient/tasks', (_req, res) => res.json(fixture('tasks').response));
+  app.get('/api/patient/tasks', (_req, res) => res.json({ tasks: app.locals.tasks }));
   app.get('/api/patient/history', (_req, res) => res.json(fixture('history').response));
   app.post('/api/patient/submit', (_req, res) => res.json(fixture('submit').response));
 
