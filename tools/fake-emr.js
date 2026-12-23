@@ -4,6 +4,7 @@ const express = require('express');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 
 const DIR = path.join(__dirname, '../packages/core/fixtures/patient-api');
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(DIR, `${name}.json`), 'utf8'));
@@ -46,7 +47,22 @@ function fakeEmr({ invite = (code) => code.startsWith('demo-') } = {}) {
   });
   app.get('/api/patient/tasks', (_req, res) => res.json({ tasks: app.locals.tasks }));
   app.get('/api/patient/history', (_req, res) => res.json(fixture('history').response));
-  app.post('/api/patient/submit', (_req, res) => res.json(fixture('submit').response));
+  // like the EMR: each id is saved once; a repeat is a duplicate, the same id with other content is rejected
+  const records = app.locals.records = new Map();
+  app.post('/api/patient/submit', (req, res) => {
+    const results = req.body.entries.map(({ id, ...sent }) => {
+      const no = (reason) => ({ id, status: 'rejected', reason });
+      if (records.has(id)) {
+        return isDeepStrictEqual(records.get(id), sent) ? { id, status: 'duplicate' } : no('That entry id was already used for something else.');
+      }
+      if (!app.locals.tasks.some((t) => t.assignmentId === sent.assignmentId)) return no('No such task.');
+      records.set(id, sent);
+      return { id, status: 'saved' };
+    });
+    // set to lose one reply after saving, as a dropped network would
+    if (app.locals.loseReply) { app.locals.loseReply = false; return res.destroy(); }
+    res.json({ results });
+  });
 
   return app;
 }
