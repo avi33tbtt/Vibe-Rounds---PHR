@@ -5,7 +5,7 @@ import { newId } from './id.js';
 import { localMinute, withZone } from './when.js';
 
 // the entry form of one task
-export default function Entry({ task }) {
+export default function Entry({ task, onSaved }) {
   const { field, start, end } = task;
   const [value, setValue] = useState('');
   const [when, setWhen] = useState(localMinute);
@@ -27,6 +27,7 @@ export default function Entry({ task }) {
       setMessage({ sent: 'Sent to the clinic.', waiting: `Saved, not sent yet. ${saved.reason || ''}`, rejected: `Not accepted: ${saved.reason}` }[saved.status]);
       setValue('');
       setId(newId());
+      onSaved();
     } catch (err) {
       setMessage(`${err.message} Press Save to try again.`);
     } finally {

@@ -38,6 +38,20 @@ async function save(pool, patientId, { id, assignmentId, value, effective }) {
   repeat(other);
 }
 
+// what the patient has not got through: waiting or rejected, with why, in the words of the task
+async function unsent(pool, patientId, why) {
+  const { rows } = await pool.query(
+    `select o.entry_id as id, o.entry, o.status, o.reason, a.field from outbox o
+     left join assigned_task a on a.patient_id = o.patient_id and a.assignment_id = o.assignment_id
+     where o.patient_id = $1 and o.status <> 'sent' order by o.created_at desc`, [patientId]
+  );
+  return rows.map(({ id, entry: { value, unit, effective }, status, reason, field }) => ({
+    id, status, label: field?.label || 'Value', unit, effective,
+    value: field?.options?.find((o) => o.value === value)?.label ?? (value === true ? 'Yes' : value === false ? 'No' : value),
+    reason: status === 'rejected' ? reason : why || 'Not sent yet.'
+  }));
+}
+
 function entryRoutes(pool, emr, env) {
   const router = express.Router();
   router.use(express.json({ limit: '5kb' }));
@@ -50,7 +64,11 @@ function entryRoutes(pool, emr, env) {
     res.json({ id: body.id, status, reason: status === 'waiting' ? why : reason || undefined });
   });
 
-  router.post('/send', async (req, res) => res.json(await send(pool, emr, env, req.patientId)));
+  // opening the list is also a try at sending
+  router.get('/unsent', async (req, res) => {
+    const { why } = await send(pool, emr, env, req.patientId);
+    res.json({ entries: await unsent(pool, req.patientId, why) });
+  });
 
   return router;
 }
