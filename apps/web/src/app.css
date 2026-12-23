@@ -1,0 +1,20 @@
+/* phone first: one column, nothing wider than the screen, controls big enough to tap */
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #111; background: #fff; overflow-wrap: anywhere; }
+main { max-width: 36rem; margin: 0 auto; padding: 0.75rem; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.15rem; margin-top: 1.75rem; }
+h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+label { display: block; margin: 0.75rem 0; }
+input, select, button { font: inherit; min-height: 44px; }
+input, select { display: block; width: 100%; min-width: 0; max-width: 100%; padding: 0.5rem; border: 1px solid #666; border-radius: 6px; background: #fff; color: inherit; }
+button { padding: 0.5rem 1rem; border: 1px solid #0b4f8a; border-radius: 6px; background: #0b4f8a; color: #fff; }
+button:disabled { opacity: 0.6; }
+form button { width: 100%; }
+aside { border: 1px solid #666; border-radius: 6px; padding: 0 0.75rem 0.75rem; }
+aside h2 { margin-top: 0.75rem; }
+ul { padding-left: 1.25rem; }
+li { margin-bottom: 0.5rem; }
+figure { margin: 1rem 0; }
+a { display: inline-block; min-height: 44px; padding: 0.65rem 0; }
+[role='alert'] { color: #a40000; }
