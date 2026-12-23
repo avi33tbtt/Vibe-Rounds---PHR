@@ -6,8 +6,9 @@ Keep each doc file under about 100 lines and open only the file a task needs.
 
 | Topic | File |
 |---|---|
-| App and data flow | [plan/01-app.md](plan/01-app.md) |
-| Safety | [plan/02-safety.md](plan/02-safety.md) |
-| Phases | [plan/03-phases.md](plan/03-phases.md) |
+| App and architecture | [plan/01-app.md](plan/01-app.md) |
+| Data and sync | [plan/02-data.md](plan/02-data.md) |
+| Safety | [plan/03-safety.md](plan/03-safety.md) |
+| Phases and tasks | [tracker/STATUS.md](tracker/STATUS.md) |
 
-Tracker files come before any build.
+To do tasks, start with [AGENT.md](AGENT.md).
