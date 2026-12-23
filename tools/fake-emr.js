@@ -14,6 +14,7 @@ function fakeEmr({ invite = (code) => code.startsWith('demo-') } = {}) {
   const app = express();
   app.use(express.json());
   app.locals.tasks = fixture('tasks').response.tasks;
+  app.locals.history = fixture('history').response.entries;
   const used = new Set();
   const accounts = new Map();
   const tokens = new Set();
@@ -46,7 +47,7 @@ function fakeEmr({ invite = (code) => code.startsWith('demo-') } = {}) {
     res.status(status).json(response);
   });
   app.get('/api/patient/tasks', (_req, res) => res.json({ tasks: app.locals.tasks }));
-  app.get('/api/patient/history', (_req, res) => res.json(fixture('history').response));
+  app.get('/api/patient/history', (_req, res) => res.json({ entries: app.locals.history }));
   // like the EMR: each id is saved once; a repeat is a duplicate, the same id with other content is rejected
   const records = app.locals.records = new Map();
   app.post('/api/patient/submit', (req, res) => {

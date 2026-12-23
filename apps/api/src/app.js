@@ -3,6 +3,7 @@ const { joinRoutes } = require('./auth/join');
 const { sessionRoutes, requirePatient } = require('./auth/session');
 const { taskRoutes } = require('./tasks');
 const { entryRoutes } = require('./entries');
+const { historyRoutes } = require('./history');
 const { noticeRoutes, requireNotice } = require('./notice');
 const { recordRoutes } = require('./records');
 const { emrClient } = require('./emr/client');
@@ -22,13 +23,14 @@ function createApp({ pool, env = process.env } = {}) {
     app.use('/api/join', joinRoutes(pool, emr, env));
     app.use('/api/auth', sessionRoutes(pool, emr, env));
     app.use('/api/records', requirePatient(pool), recordRoutes(pool));
+    app.use('/api/history', requirePatient(pool), historyRoutes(pool, emr, env));
     app.use('/api/notice', requirePatient(pool), noticeRoutes(pool));
     // everything to do with entering values sits behind the notice
     app.use(['/api/tasks', '/api/entries'], requirePatient(pool), requireNotice(pool));
     app.use('/api/tasks', taskRoutes(pool, emr, env));
     app.use('/api/entries', entryRoutes(pool, emr, env));
   } else {
-    app.use(['/api/join', '/api/auth', '/api/records', '/api/notice', '/api/tasks', '/api/entries'], (_req, res) => res.status(503).json({ error: 'database not configured' }));
+    app.use(['/api/join', '/api/auth', '/api/records', '/api/history', '/api/notice', '/api/tasks', '/api/entries'], (_req, res) => res.status(503).json({ error: 'database not configured' }));
   }
 
   // never send database details to the client
