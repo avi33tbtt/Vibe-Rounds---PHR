@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
 import Join from './Join.jsx';
+import Notice from './Notice.jsx';
 import SignIn from './SignIn.jsx';
 
 export default function App() {
@@ -14,7 +15,10 @@ export default function App() {
       <h1>Vibe Rounds PHR</h1>
       <p>Demo data only. Not for clinical use.</p>
       {me ? (
-        <p>Signed in as {me.username} <button type="button" onClick={signOut}>Sign out</button></p>
+        <>
+          <p>Signed in as {me.username} <button type="button" onClick={signOut}>Sign out</button></p>
+          <Notice />
+        </>
       ) : <><SignIn onDone={load} /><Join /></>}
     </main>
   );
