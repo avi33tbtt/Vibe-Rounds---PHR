@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('node:fs');
+const path = require('node:path');
 const { joinRoutes } = require('./auth/join');
 const { sessionRoutes, requirePatient } = require('./auth/session');
 const { taskRoutes } = require('./tasks');
@@ -33,6 +35,13 @@ function createApp({ pool, env = process.env } = {}) {
     app.use('/api/entries', entryRoutes(pool, emr, env));
   } else {
     app.use(['/api/join', '/api/auth', '/api/records', '/api/history', '/api/export', '/api/notice', '/api/tasks', '/api/entries'], (_req, res) => res.status(503).json({ error: 'database not configured' }));
+  }
+
+  // the built web app, for a deployment without the development server
+  const web = env.PHR_WEB_DIR && path.resolve(env.PHR_WEB_DIR);
+  if (web) {
+    if (!fs.existsSync(path.join(web, 'index.html'))) throw new Error('PHR_WEB_DIR has no index.html. Build the web app first.');
+    app.use(express.static(web));
   }
 
   // never send database details to the client
