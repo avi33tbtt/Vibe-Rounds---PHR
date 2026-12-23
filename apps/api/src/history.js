@@ -84,12 +84,26 @@ async function saved(pool, patientId) {
   }));
 }
 
+// one series per label and unit, oldest first; units are never converted or mixed, struck values are left out
+function series(entries) {
+  const found = new Map();
+  for (const { label, unit, value, effective, enteredInError } of [...entries].reverse()) {
+    if (typeof value !== 'number' || enteredInError) continue;
+    const key = JSON.stringify([label, unit]);
+    if (!found.has(key)) found.set(key, { label, unit, points: [] });
+    found.get(key).points.push({ effective, value });
+  }
+  return [...found.values()];
+}
+
 function historyRoutes(pool, emr, env) {
   const router = express.Router();
   router.get('/', async (req, res) => {
     const state = await pull(pool, emr, env, req.patientId);
     res.json({ ...state, entries: await saved(pool, req.patientId) });
   });
+  // from the saved copy: the history call has just refreshed it
+  router.get('/trends', async (req, res) => res.json({ series: series(await saved(pool, req.patientId)) }));
   return router;
 }
 

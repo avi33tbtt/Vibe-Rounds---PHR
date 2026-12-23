@@ -1,4 +1,6 @@
 // What the clinic holds from this patient, newest first.
+import Trends from './Trends.jsx';
+
 const VIA = { phr: 'this app', cip: 'chat' };
 
 export default function History({ entries, fresh, why }) {
@@ -7,6 +9,7 @@ export default function History({ entries, fresh, why }) {
       <h2>Your history</h2>
       {!fresh && <p role="status">{why} This is the last history received.</p>}
       {!entries.length && <p>Nothing sent yet.</p>}
+      <Trends entries={entries} />
       <ul>
         {entries.map((e) => (
           <li key={e.id}>
